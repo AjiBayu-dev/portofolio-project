@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
 import LanguageToggle from "@/components/LanguageToggle";
+import MobileMenu from "@/components/MobileMenu";
 
 const LINKS = ["projects", "about", "experience", "services", "contact"];
 const BAR = 64;
@@ -25,19 +26,14 @@ const Nav = () => {
     return () => window.removeEventListener("scroll", update);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  const closeMenu = useCallback(() => setOpen(false), []);
 
   return (
     <header
       style={{ paddingRight: "var(--scrollbar, 0px)" }}
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-colors duration-200",
-        { ink: "bg-ink text-white", wall: "bg-wall", paper: "bg-paper", lamp: "bg-lamp", clear: open && "bg-wall" }[bar]
+        { ink: "bg-ink text-white", wall: "bg-wall", paper: "bg-paper", lamp: "bg-lamp" }[bar]
       )}
     >
       <nav className="wrap flex h-16 items-center justify-between font-semibold">
@@ -45,21 +41,15 @@ const Nav = () => {
           type="button"
           className="-ml-3 px-3 py-2 md:hidden"
           aria-expanded={open}
-          aria-controls="menu"
-          onClick={() => setOpen(!open)}
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
         >
           {t("nav.menu")}
         </button>
-        <ul
-          id="menu"
-          className={cn(
-            "absolute inset-x-0 top-16 flex-col bg-inherit px-5 pb-6 text-3xl font-bold tracking-tight md:static md:flex md:flex-row md:gap-8 md:p-0 md:text-base md:font-semibold md:tracking-normal",
-            open ? "flex" : "hidden"
-          )}
-        >
+        <ul className="hidden gap-8 md:flex">
           {LINKS.map((id) => (
             <li key={id}>
-              <a href={`#${id}`} className="link block py-2" onClick={() => setOpen(false)}>
+              <a href={`#${id}`} className="link block py-2">
                 {t(`nav.${id}`)}
               </a>
             </li>
@@ -67,6 +57,7 @@ const Nav = () => {
         </ul>
         <LanguageToggle />
       </nav>
+      {open && <MobileMenu links={LINKS} onClose={closeMenu} />}
     </header>
   );
 };

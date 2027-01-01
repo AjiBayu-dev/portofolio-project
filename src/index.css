@@ -181,6 +181,25 @@
     opacity: 1;
     transition: opacity 0.3s ease-out;
   }
+  /* Off-canvas menu, on the side its button is on. */
+  .drawer {
+    @apply m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none overflow-y-auto overscroll-contain bg-paper p-0 text-ink;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease-in;
+  }
+  .drawer::backdrop {
+    background: rgb(19 28 51 / 0.7);
+    opacity: 0;
+    transition: opacity 0.22s ease-in;
+  }
+  .drawer[data-shown="true"] {
+    transform: none;
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .drawer[data-shown="true"]::backdrop {
+    opacity: 1;
+    transition: opacity 0.3s ease-out;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .heading-word > span {
       transform: translateY(115%);
@@ -193,6 +212,10 @@
   @media (prefers-reduced-motion: reduce) {
     .project-dialog {
       transform: none;
+    }
+    .drawer,
+    .drawer[data-shown="true"] {
+      transition: none;
     }
   }
 

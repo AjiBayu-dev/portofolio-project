@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useModal } from "@/lib/useModal";
 
 export const ProjectLinks = ({ link }) => {
   const { t } = useLanguage();
@@ -19,52 +19,13 @@ export const ProjectLinks = ({ link }) => {
   );
 };
 
-const CLOSE_MS = 220; // matches the closing transition of .project-dialog
-
 const ProjectDialog = ({ project, onClose }) => {
   const { t } = useLanguage();
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
+  const { close, dialogProps } = useModal(onClose);
   const text = t(`projectsData.${project.id}`);
 
-  useEffect(() => {
-    const dialog = ref.current;
-    const root = document.documentElement;
-    const opener = document.activeElement;
-    // Keep the page from shifting sideways when its scrollbar goes away.
-    const scrollbar = `${window.innerWidth - root.clientWidth}px`;
-    root.style.setProperty("--scrollbar", scrollbar);
-    root.style.paddingRight = scrollbar;
-    root.style.overflow = "hidden";
-    dialog.showModal();
-    dialog.getBoundingClientRect(); // commit the hidden state so the opening transition runs
-    setShown(true);
-    return () => {
-      dialog.close();
-      root.style.removeProperty("--scrollbar");
-      root.style.paddingRight = "";
-      root.style.overflow = "";
-      opener?.focus({ preventScroll: true });
-    };
-  }, []);
-
-  const close = () => {
-    setShown(false);
-    setTimeout(onClose, CLOSE_MS);
-  };
-
   return (
-    <dialog
-      ref={ref}
-      className="project-dialog"
-      data-shown={shown}
-      aria-labelledby="project-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => e.target === ref.current && close()}
-    >
+    <dialog {...dialogProps} className="project-dialog" aria-labelledby="project-title">
       <div className="sticky top-0 z-10 flex h-0 justify-end">
         <button
           type="button"
