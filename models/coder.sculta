@@ -1,0 +1,198 @@
+# Developer typing on a laptop. Z-up, metres. The figure faces -Y.
+# Build: npm run model
+# Groups (head, arm_l, arm_r, hand_l, hand_r) are animated in src/three/coderScene.js.
+
+# ---------- Desk ----------
+_plan = rect2d(1.5, 0.66) | fillet2d(0.07, segs=6)
+desk_top = extrude2d(_plan, 0.705, 0.74) | move(0, -0.52, 0)
+  | mat("wood", color=(0.80, 0.55, 0.36), roughness=0.6)
+desk_legs = cyl(0.02, 0.705, segs=16, z0=0, at=[(-0.66,-0.78,0), (0.66,-0.78,0), (-0.66,-0.27,0), (0.66,-0.27,0)])
+  | mat("ink", color=(0.10, 0.14, 0.24), roughness=0.5)
+
+# ---------- Laptop ----------
+laptop_base = extrude2d(rect2d(0.38, 0.26) | fillet2d(0.018, segs=5), 0.742, 0.756) | move(0, -0.50, 0)
+  | mat("aluminium", color=(0.80, 0.82, 0.85), metallic=0.55, roughness=0.34)
+keys = box(0.022, 0.019, 0.004, at=[(-0.143 + 0.026 * c, -0.455 - 0.024 * r, 0.757) for r in range(5) for c in range(12)])
+  | mat("keys", color=(0.09, 0.10, 0.13), roughness=0.6)
+trackpad = box(0.12, 0.062, 0.002, at=(0, -0.408, 0.7565))
+  | mat("trackpad", color=(0.70, 0.72, 0.76), metallic=0.4, roughness=0.3)
+def lid(m) = m | rot(16, 0, 0) | move(0, -0.628, 0.756)
+laptop_lid = lid(extrude2d(rect2d(0.38, 0.25, at=(0, 0.125)) | fillet2d(0.016, segs=5), -0.005, 0.004, plane="xz"))
+  | mat("aluminium", color=(0.80, 0.82, 0.85), metallic=0.55, roughness=0.34)
+
+# ---------- Chair ----------
+chair_seat = extrude2d(rect2d(0.46, 0.44) | fillet2d(0.11, segs=6), 0.40, 0.46) | move(0, 0.01, 0)
+  | bevel(top_rim, 0.015, segs=3)
+  | mat("chair", color=(0.96, 0.68, 0.16), roughness=0.75)
+chair_back = extrude2d(rect2d(0.42, 0.46) | fillet2d(0.12, segs=6), -0.022, 0.022, plane="xz")
+  | rot(-8, 0, 0) | move(0, 0.235, 0.80)
+  | mat("chair", color=(0.96, 0.68, 0.16), roughness=0.75)
+chair_frame = tube([(0, 0.05, 0.39), (0, 0.24, 0.39), (0, 0.285, 0.50), (0, 0.262, 0.72)], r=0.018)
+  | mat("ink", color=(0.10, 0.14, 0.24), roughness=0.5)
+chair_stem = cyl(0.026, 0.32, segs=20, z0=0.09)
+  | mat("ink", color=(0.10, 0.14, 0.24), roughness=0.5)
+chair_feet = [tube([(0, 0, 0.11), (0.27 * cos(2*pi*i/5 + 0.3), 0.27 * sin(2*pi*i/5 + 0.3), 0.065)], r=0.016) for i in range(5)]
+  | mat("ink", color=(0.10, 0.14, 0.24), roughness=0.5)
+casters = sphere(0.03, segs=16, rings=10, at=[(0.27 * cos(2*pi*i/5 + 0.3), 0.27 * sin(2*pi*i/5 + 0.3), 0.031) for i in range(5)])
+  | mat("keys", color=(0.09, 0.10, 0.13), roughness=0.6)
+
+# ---------- Body ----------
+_sleeve = sweep(circle2d(0.068, segs=24), bezier([(0.110, 0.004, 0.985), (0.215, 0.006, 0.985), (0.264, 0.004, 0.940), (0.272, -0.006, 0.858)], segs=8), scales=[0.85, 1.0, 1.02, 1.06])
+_trunk = loft([
+  (0.46, ellipse2d(0.165, 0.125, segs=32)),
+  (0.52, ellipse2d(0.184, 0.142, segs=32)),
+  (0.64, ellipse2d(0.180, 0.138, segs=32)),
+  (0.78, ellipse2d(0.186, 0.130, segs=32)),
+  (0.90, ellipse2d(0.206, 0.126, segs=32)),
+  (0.98, ellipse2d(0.212, 0.116, segs=32)),
+  (1.035, ellipse2d(0.180, 0.100, segs=32)),
+  (1.070, ellipse2d(0.118, 0.084, segs=32)),
+  (1.088, ellipse2d(0.082, 0.074, segs=32))])
+tee = _trunk | smooth_add(_sleeve, 0.035, voxel_size=0.011) | smooth_add(_sleeve | scale(-1, 1, 1), 0.035, voxel_size=0.011)
+  | decimate(ratio=0.35)
+  | mat("tee", color=(0.15, 0.155, 0.175), roughness=0.95)
+tee_neck = torus(0.074, 0.0085, segs=40, rings=12) | scale(1.06, 0.98, 1) | rot(9, 0, 0) | move(0, -0.004, 1.088)
+  | mat("tee", color=(0.15, 0.155, 0.175), roughness=0.95)
+neck = cyl(0.062, 0.15, segs=28, z0=1.05) | move(0, 0.002, 0)
+  | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7)
+
+# ---------- Legs ----------
+legs = tube(bezier([(0.085, -0.01, 0.53), (0.105, -0.30, 0.56), (0.12, -0.50, 0.56), (0.12, -0.42, 0.30), (0.12, -0.40, 0.10)], segs=20), r=0.073)
+  | mirror(x)
+  | mat("jeans", color=(0.27, 0.38, 0.56), roughness=0.9)
+shoes = [ellipsoid(0.055, 0.115, 0.05) | move(0.12, -0.45, 0.055)] | mirror(x)
+  | mat("shoe", color=(0.95, 0.96, 0.98), roughness=0.6)
+soles = [extrude2d(ellipse2d(0.060, 0.122, segs=28), 0.0, 0.026) | move(0.12, -0.45, 0)] | mirror(x)
+  | mat("chair", color=(0.96, 0.68, 0.16), roughness=0.75)
+
+# ---------- Head (pivot at the neck) ----------
+face = loft([
+  (1.136, ellipse2d(0.030, 0.030, segs=40, at=(0, -0.055))),
+  (1.144, ellipse2d(0.060, 0.058, segs=40, at=(0, -0.045))),
+  (1.165, ellipse2d(0.092, 0.086, segs=40, at=(0, -0.034))),
+  (1.200, ellipse2d(0.117, 0.112, segs=40, at=(0, -0.027))),
+  (1.245, ellipse2d(0.131, 0.128, segs=40, at=(0, -0.023))),
+  (1.295, ellipse2d(0.137, 0.137, segs=40, at=(0, -0.020))),
+  (1.345, ellipse2d(0.136, 0.139, segs=40, at=(0, -0.016))),
+  (1.395, ellipse2d(0.124, 0.128, segs=40, at=(0, -0.010))),
+  (1.435, ellipse2d(0.094, 0.098, segs=40, at=(0, -0.004))),
+  (1.462, ellipse2d(0.045, 0.048, segs=40))])
+  | subsurf(1)
+  | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("head", pivot=(0, 0, 1.15))
+ears = [ellipsoid(0.017, 0.029, 0.038) | rot(0, 8, 0) | move(0.139, 0.002, 1.292)] | mirror(x)
+  | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("head")
+_nose = ellipsoid(0.0165, 0.020, 0.036) | rot(-14, 0, 0) | move(0, -0.154, 1.300)
+  | smooth_add(ellipsoid(0.019, 0.018, 0.015) | move(0, -0.163, 1.278), 0.012)
+  | smooth_add(ellipsoid(0.012, 0.012, 0.011) | move(0.019, -0.152, 1.275), 0.008)
+  | smooth_add(ellipsoid(0.012, 0.012, 0.011) | move(-0.019, -0.152, 1.275), 0.008)
+nose = _nose | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("head")
+eye_whites = [ellipsoid(0.0205, 0.008, 0.0115) | rot(0, 0, 20) | move(0.052, -0.1445, 1.328)] | mirror(x)
+  | mat("eye", color=(0.95, 0.95, 0.94), roughness=0.35) | group("head")
+irises = [ellipsoid(0.0105, 0.006, 0.0112) | rot(0, 0, 20) | move(0.0505, -0.1495, 1.3275)] | mirror(x)
+  | mat("iris", color=(0.10, 0.06, 0.045), roughness=0.2) | group("head")
+lids = [tube(bezier([(0.030, -0.1525, 1.327), (0.041, -0.1575, 1.345), (0.062, -0.1510, 1.345), (0.076, -0.1340, 1.326)], segs=12), r=0.0040)] | mirror(x)
+  | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+brows = [sweep(ellipse2d(0.0045, 0.0078, segs=12), bezier([(0.024, -0.1535, 1.358), (0.045, -0.1530, 1.370), (0.066, -0.1440, 1.370), (0.088, -0.1240, 1.357)], segs=12), scales=[0.75, 1.0, 0.95, 0.35])] | mirror(x)
+  | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lip_top = tube(bezier([(-0.038, -0.1400, 1.2395), (-0.012, -0.1560, 1.2345), (0.012, -0.1560, 1.2345), (0.038, -0.1400, 1.2395)], segs=14), r=0.0055) | move(0, 0.0035, 0)
+  | mat("lip", color=(0.60, 0.34, 0.29), roughness=0.6) | group("head")
+lip_low = tube(bezier([(-0.032, -0.1420, 1.2345), (-0.012, -0.1550, 1.2195), (0.012, -0.1550, 1.2195), (0.032, -0.1420, 1.2345)], segs=14), r=0.0068) | move(0, 0.0035, 0)
+  | mat("lip_low", color=(0.68, 0.41, 0.35), roughness=0.55) | group("head")
+
+# Wavy hair: tapered locks that follow the scalp. ph = direction (0 = front), t0..t1 = degrees down from the crown.
+_cap = ellipsoid(0.144, 0.150, 0.146) | move(0, 0.006, 1.336)
+  | cut(box(0.5, 0.30, 0.3, at=(0, -0.205, 1.245)))
+  | cut(box(0.5, 0.5, 0.2, at=(0, 0, 1.166)))
+hair_cap = _cap | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+def lk_ph(ph, w, k) = rad(ph) + w * sin(k * pi * 1.5)
+def lk_t(t0, t1, k) = rad(t0 + (t1 - t0) * k)
+def lk_r(lift, k) = 1 + lift * sin(pi * (0.15 + 0.75 * k))
+def lock(ph, t0, t1, w=0.2, r=0.026, lift=0.14) = sphere(1, segs=10, rings=8) | scale(r, r * 0.74, 0.143 * rad(t1 - t0) / 2) | deform("curve", axis=z, path=[(0.143 * lk_r(lift, k/8) * sin(lk_t(t0, t1, k/8)) * sin(lk_ph(ph, w, k/8)), 0.004 - 0.150 * lk_r(lift, k/8) * sin(lk_t(t0, t1, k/8)) * cos(lk_ph(ph, w, k/8)), 1.338 + 0.143 * lk_r(lift, k/8) * cos(lk_t(t0, t1, k/8))) for k in range(9)])
+lock_00 = lock(-3.167, 34.825, 62.601, -0.04, 0.024, 0.137) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_01 = lock(18.649, 41.92, 60.79, 0.048, 0.025, 0.115) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_02 = lock(38.926, 41.42, 71.789, 0.07, 0.025, 0.125) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_03 = lock(65.053, 39.855, 83.569, 0.04, 0.028, 0.094) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_04 = lock(84.777, 35.422, 88.078, -0.076, 0.029, 0.107) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_05 = lock(109.968, 34.058, 101.604, 0.072, 0.027, 0.081) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_06 = lock(128.246, 37.448, 110.976, 0.047, 0.029, 0.064) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_07 = lock(147.787, 41.98, 122.821, 0.065, 0.025, 0.094) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_08 = lock(164.209, 41.308, 128.281, 0.048, 0.026, 0.097) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_09 = lock(188.436, 38.468, 131.728, -0.071, 0.028, 0.074) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_10 = lock(212.751, 40.897, 119.058, -0.048, 0.024, 0.078) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_11 = lock(227.933, 41.716, 114.031, 0.037, 0.026, 0.108) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_12 = lock(257.421, 37.283, 102.766, -0.048, 0.025, 0.082) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_13 = lock(270.931, 37.053, 94.266, 0.06, 0.026, 0.083) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_14 = lock(294.853, 40.435, 84.888, -0.055, 0.025, 0.106) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_15 = lock(313.01, 34.498, 76.263, -0.061, 0.027, 0.089) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_16 = lock(336.681, 34.285, 68.474, 0.068, 0.026, 0.159) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_17 = lock(-0.356, 9.935, 56.106, -0.073, 0.03, 0.239) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_18 = lock(26.538, 9.726, 53.877, -0.075, 0.028, 0.192) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_19 = lock(51.088, 14.958, 53.417, -0.113, 0.029, 0.167) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_20 = lock(84.192, 15.702, 58.53, -0.09, 0.028, 0.153) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_21 = lock(116.75, 15.198, 61.246, 0.078, 0.03, 0.254) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_22 = lock(135.502, 11.36, 54.152, 0.08, 0.029, 0.21) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_23 = lock(171.892, 10.241, 58.279, -0.063, 0.032, 0.168) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_24 = lock(201.343, 13.338, 52.605, -0.101, 0.03, 0.168) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_25 = lock(219.998, 11.124, 59.98, -0.115, 0.027, 0.253) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_26 = lock(243.085, 14.479, 59.83, -0.093, 0.032, 0.192) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_27 = lock(279.667, 10.645, 60.918, 0.115, 0.03, 0.165) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_28 = lock(307.742, 8.903, 57.608, 0.097, 0.028, 0.162) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_29 = lock(336.589, 12.184, 52.106, 0.11, 0.028, 0.233) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_30 = lock(20.0, 2.0, 34.0, 0.15, 0.032, 0.15) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_31 = lock(80.0, 2.0, 34.0, 0.15, 0.032, 0.159) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_32 = lock(140.0, 2.0, 34.0, 0.15, 0.032, 0.183) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_33 = lock(200.0, 2.0, 34.0, 0.15, 0.032, 0.145) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_34 = lock(260.0, 2.0, 34.0, -0.15, 0.032, 0.186) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_35 = lock(320.0, 2.0, 34.0, 0.15, 0.032, 0.166) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_36 = lock(-30.0, 38.0, 80.0, 0.066, 0.017, 0.1) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_37 = lock(-10.0, 36.0, 70, -0.075, 0.018, 0.13) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_38 = lock(14.0, 34.0, 83.0, 0.084, 0.016, 0.12) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+lock_39 = lock(36.0, 38.0, 72, -0.06, 0.018, 0.1) | mat("hair", color=(0.055, 0.048, 0.05), roughness=0.85) | group("head")
+
+# ---------- Arms (pivot at the elbow) ----------
+upper_arms = tube([(0.262, 0.0, 0.93), (0.268, -0.012, 0.86), (0.264, -0.055, 0.800)], r=0.045)
+  | mirror(x) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7)
+_fore = sweep(circle2d(0.045, segs=20), [(0.264, -0.050, 0.802), (0.244, -0.105, 0.799), (0.200, -0.215, 0.796), (0.148, -0.345, 0.793)], scales=[0.98, 1.04, 0.88, 0.58], cap="round")
+  | add(sphere(0.045, segs=20, rings=14) | move(0.264, -0.055, 0.801))
+fore_r = _fore | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_r", pivot=(0.262, -0.06, 0.80))
+fore_l = _fore | scale(-1, 1, 1) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_l", pivot=(-0.262, -0.06, 0.80))
+
+_palm = ellipsoid(0.040, 0.050, 0.021) | rot(0, 0, 18) | move(0.130, -0.380, 0.793)
+_thumb = tube([(0.108, -0.365, 0.787), (0.078, -0.400, 0.775)], r=0.011)
+def finger(i, s) = tube([(s * (0.145 - 0.021 * i), -0.415 - 0.004 * i, 0.796), (s * (0.134 - 0.021 * i), -0.452 - 0.006 * i, 0.794), (s * (0.130 - 0.021 * i), -0.470 - 0.006 * i, 0.772)], r=0.0098)
+palm_r = union([_palm, _thumb]) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_r/hand_r", pivot=(0.145, -0.345, 0.793))
+palm_l = union([_palm, _thumb]) | scale(-1, 1, 1) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_l/hand_l", pivot=(-0.145, -0.345, 0.793))
+finger_r0 = finger(0, 1) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_r/hand_r/fr0", pivot=(0.145, -0.415, 0.796))
+finger_r1 = finger(1, 1) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_r/hand_r/fr1", pivot=(0.124, -0.419, 0.796))
+finger_r2 = finger(2, 1) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_r/hand_r/fr2", pivot=(0.103, -0.423, 0.796))
+finger_l0 = finger(0, -1) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_l/hand_l/fl0", pivot=(-0.145, -0.415, 0.796))
+finger_l1 = finger(1, -1) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_l/hand_l/fl1", pivot=(-0.124, -0.419, 0.796))
+finger_l2 = finger(2, -1) | mat("skin", color=(0.80, 0.57, 0.42), roughness=0.7) | group("arm_l/hand_l/fl2", pivot=(-0.103, -0.423, 0.796))
+
+# ---------- On the desk ----------
+mug = cyl(0.040, 0.092, segs=32, z0=0.741) | shell(0.006, open_top=true)
+  | add(arc_tube(center=(0.037, 0, 0.787), rx=0.027, rz=0.027, start=-88, end=88, r=0.0065))
+  | move(0.36, -0.42, 0)
+  | mat("mug", color=(0.16, 0.36, 0.78), roughness=0.35)
+coffee = cyl(0.0345, 0.004, segs=32, z0=0.812) | move(0.36, -0.42, 0)
+  | mat("coffee", color=(0.20, 0.10, 0.06), roughness=0.3)
+book_a = box(0.21, 0.15, 0.030, at=(-0.53, -0.62, 0.756)) | mat("leaf", color=(0.17, 0.48, 0.36), roughness=0.7)
+book_b = box(0.19, 0.14, 0.026, rot=(0, 0, 9), at=(-0.53, -0.62, 0.785)) | mat("mug", color=(0.16, 0.36, 0.78), roughness=0.35)
+book_c = box(0.17, 0.13, 0.022, rot=(0, 0, -6), at=(-0.53, -0.62, 0.810)) | mat("chair", color=(0.96, 0.68, 0.16), roughness=0.75)
+lamp_base = cyl(0.065, 0.016, segs=32, z0=0.741) | move(0.56, -0.66, 0) | mat("ink", color=(0.10, 0.14, 0.24), roughness=0.5)
+lamp_arm = tube([(0.56, -0.66, 0.75), (0.62, -0.68, 0.91), (0.46, -0.62, 1.03)], r=0.0085)
+  | add(sphere(0.016, segs=16, rings=10), at=(0.62, -0.68, 0.91))
+  | mat("ink", color=(0.10, 0.14, 0.24), roughness=0.5)
+def head_of_lamp(m) = m | rot(0, 24, 0) | move(0.455, -0.62, 1.035)
+lamp_shade = head_of_lamp(revolve([(0.018, 0.03), (0.030, 0.03), (0.088, -0.085), (0.080, -0.085), (0.024, 0.018), (0.018, 0.018), (0.018, 0.03)], segs=36))
+  | mat("chair", color=(0.96, 0.68, 0.16), roughness=0.75)
+bulb = head_of_lamp(sphere(0.030, segs=20, rings=12, at=(0, 0, -0.045)))
+  | mat("bulb", color=(1, 0.93, 0.74), emissive=(1, 0.82, 0.48), roughness=0.4)
+
+# ---------- Floor ----------
+rug = cyl(0.86, 0.012, segs=72, z0=-0.012) | move(0, -0.25, 0) | mat("rug", color=(0.19, 0.30, 0.56), roughness=0.95)
+pot = revolve([(0, 0), (0.095, 0), (0.125, 0.20), (0.108, 0.20), (0.100, 0.17), (0, 0.17)], segs=32) | move(0.80, 0.30, 0)
+  | mat("pot", color=(0.95, 0.96, 0.98), roughness=0.6)
+_leaf = loft([(0, ellipse2d(0.008, 0.006, segs=12)), (0.16, ellipse2d(0.042, 0.006, segs=12, at=(0, -0.02))), (0.34, ellipse2d(0.052, 0.006, segs=12, at=(0, -0.07))), (0.50, ellipse2d(0.030, 0.005, segs=12, at=(0, -0.14))), (0.58, ellipse2d(0.003, 0.003, segs=12, at=(0, -0.19)))])
+  | mat("leaf", color=(0.17, 0.48, 0.36), roughness=0.7)
+inst(_leaf, at=[(0.80, 0.30, 0.16) for i in range(9)], rot=[(4 + 9 * (i % 3), 0, 40 * i) for i in range(9)], name="leaf")

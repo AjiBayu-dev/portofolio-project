@@ -45,7 +45,6 @@ export const LanguageProvider = ({ children }) => {
 
   const t = (key, replacements = {}) => {
     let value = getNestedValue(translations[language], key);
-    console.log("value from get nested ",value);
     if (value === undefined) {
       value = getNestedValue(translations.en, key);
     }

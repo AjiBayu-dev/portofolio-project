@@ -1,29 +1,22 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ["class"],
-  content: [
-    "./pages/**/*.{js,jsx}",
-    "./components/**/*.{js,jsx}",
-    "./app/**/*.{js,jsx}",
-    "./src/**/*.{js,jsx}",
-  ],
-  prefix: "",
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
-    container: {
-      center: true,
-      padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
-    },
     extend: {
-      fontFamily: {
-        inter: ["Inter", "ui-sans-serif", "system-ui"],
+      screens: {
+        // Wide enough for the name, the 3D scene and the copy to share one view.
+        stage: { raw: "(min-width: 1024px) and (min-aspect-ratio: 31/20)" },
       },
-      keyframes: {},
-      animation: {},
+      fontFamily: {
+        sans: ["Plus Jakarta Sans Variable", "ui-sans-serif", "system-ui", "sans-serif"],
+      },
       colors: {
-        beigeKnight: "#E2E2B6",
+        wall: "#94A3B7", // backdrop colour of the portrait photo
+        ink: "#131C33",
+        paper: "#F4F7FB",
+        lamp: "#F7B733",
+        rug: "#2F4F96",
       },
     },
   },

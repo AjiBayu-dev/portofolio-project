@@ -1,0 +1,122 @@
+[
+  {
+    "id": "1",
+    "image": "/project/preview/1.webp",
+    "techStack": [
+      "Laravel",
+      "Vue.js",
+      "Python",
+      "MySQL"
+    ],
+    "link": {
+      "github": null,
+      "publication": "https://smansaparti.my.id/"
+    },
+    "color": "#3F954F"
+  },
+  {
+    "id": "2",
+    "image": "/project/preview/2.webp",
+    "techStack": [
+      "Laravel",
+      "Vue.js",
+      "MySQL"
+    ],
+    "link": {
+      "github": null,
+      "publication": null
+    },
+    "color": "#718ADA"
+  },
+  {
+    "id": "3",
+    "image": "/project/preview/3.webp",
+    "techStack": [
+      "React",
+      "Tailwind",
+      "Three.js",
+      "Sculta"
+    ],
+    "link": {
+      "github": "https://github.com/MrFunnyide/portofolio-project",
+      "publication": "https://ajibayupermadi.vercel.app/"
+    }
+  },
+  {
+    "id": "4",
+    "image": "/project/preview/4.webp",
+    "techStack": [
+      "Laravel",
+      "WordPress",
+      "Bootstrap",
+      "Vue.js",
+      "Python"
+    ],
+    "link": {
+      "github": null,
+      "publication": "https://e-mufassir.com/"
+    }
+  },
+  {
+    "id": "5",
+    "image": "/project/preview/5.webp",
+    "techStack": [
+      "Laravel",
+      "Python"
+    ],
+    "link": {
+      "github": null,
+      "publication": "https://t.me/quran_emufassir_bot"
+    },
+    "color": "#D4D9E5"
+  },
+  {
+    "id": "6",
+    "image": "/project/preview/6.webp",
+    "techStack": [
+      "Vue.js",
+      "Bootstrap"
+    ],
+    "link": {
+      "github": "https://github.com/MrFunnyide/webDesaUBL",
+      "publication": "https://umbul-limus.netlify.app/"
+    }
+  },
+  {
+    "id": "7",
+    "image": "/project/preview/7.webp",
+    "techStack": [
+      "HTML",
+      "Bootstrap",
+      "JavaScript"
+    ],
+    "link": {
+      "github": "https://github.com/MrFunnyide/web-bootstrap",
+      "publication": "https://fdk-uin-suska.netlify.app/"
+    }
+  },
+  {
+    "id": "8",
+    "image": "/project/preview/8.webp",
+    "techStack": [
+      "Laravel",
+      "Bootstrap"
+    ],
+    "link": {
+      "github": "https://github.com/MrFunnyide/web-sma5",
+      "publication": null
+    }
+  },
+  {
+    "id": "9",
+    "image": "/project/preview/9.webp",
+    "techStack": [
+      "Laravel",
+      "Bootstrap"
+    ],
+    "link": {
+      "github": "https://github.com/MrFunnyide/web-cek-tanah",
+      "publication": null
+    }
+  }
+]

@@ -1,35 +1,41 @@
-import {
-  Route,
-  createBrowserRouter,
-  createRoutesFromElements,
-  RouterProvider,
-} from "react-router-dom";
-import "animate.css";
-import MainLayout from "./layout/MainLayout";
-import HomePages from "./pages/HomePages";
-import ProjectPage from "./pages/ProjectPage";
-import ProjectDetailPage from "./pages/ProjectDetailPage";
-import AboutPage from "./pages/AboutPage";
-import ErrorPage from "./pages/ErrorPage";
-import ServicePage from "./pages/ServicePage";
+import { useEffect } from "react";
+import { useLanguage } from "@/context/LanguageContext";
+import Nav from "@/components/Nav";
+import Hero from "@/components/Hero";
+import Projects from "@/components/Projects";
+import About from "@/components/About";
+import Experience from "@/components/Experience";
+import Services from "@/components/Services";
+import Contact from "@/components/Contact";
 
 const App = () => {
-  const router = createBrowserRouter(
-    createRoutesFromElements(
-      <>
-        <Route path="/" element={<MainLayout />}>
-          <Route index element={<HomePages />} />
-          <Route path="/projects" element={<ProjectPage />} />
-          <Route path="/projects/:id" element={<ProjectDetailPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/services" element={<ServicePage />} />
-          <Route path="*" element={<ErrorPage />} />
-        </Route>
-      </>
-    )
-  );
+  const { t } = useLanguage();
 
-  return <RouterProvider router={router}  />;
+  // The browser looks for the hash target before React has rendered it.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
+
+  return (
+    <>
+      <a
+        href="#projects"
+        className="fixed left-4 top-4 z-50 -translate-y-24 bg-ink px-4 py-3 font-semibold text-white focus:translate-y-0"
+      >
+        {t("nav.skip")}
+      </a>
+      <Nav />
+      <main>
+        <Hero />
+        <Projects />
+        <About />
+        <Experience />
+        <Services />
+        <Contact />
+      </main>
+    </>
+  );
 };
 
 export default App;

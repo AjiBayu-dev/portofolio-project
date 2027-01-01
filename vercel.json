@@ -1,0 +1,20 @@
+{
+  "redirects": [
+    {
+      "source": "/projects",
+      "destination": "/#projects"
+    },
+    {
+      "source": "/projects/:id",
+      "destination": "/#project-:id"
+    },
+    {
+      "source": "/about",
+      "destination": "/#about"
+    },
+    {
+      "source": "/services",
+      "destination": "/#services"
+    }
+  ]
+}
